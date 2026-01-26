@@ -9,6 +9,7 @@
   const sendBtn = document.getElementById('sendBtn');
   const statusText = document.querySelector('.status-text');
   const brand = document.querySelector('.sidebar__brand');
+  const sidebarToggle = document.querySelector('.sidebar__toggle');
   const transformersReady = typeof window.transformers !== 'undefined';
   let textGen = null;
   let loadingModel = false;
@@ -241,6 +242,11 @@
     brand?.addEventListener('click', ()=>{
       setRoute('home', 'sidebar');
       renderHome();
+    });
+    sidebarToggle?.addEventListener('click', ()=>{
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      sidebarToggle.setAttribute('aria-pressed', String(collapsed));
+      sidebarToggle.textContent = collapsed ? '⇥' : '⇤';
     });
     chips.forEach(c=> c.addEventListener('click', ()=>{ input.value = c.dataset.example; handleSend(); }));
     sendBtn.addEventListener('click', handleSend);
