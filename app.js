@@ -1,11 +1,14 @@
 (function(){
   const DATA = window.PORTFOLIO_DATA;
   const messageList = document.getElementById('messageList');
+  const homeHero = document.getElementById('homeHero');
+  const bubbleChart = document.getElementById('bubbleChart');
   const pills = document.querySelectorAll('.pill');
   const chips = document.querySelectorAll('.chip');
   const input = document.getElementById('composerInput');
   const sendBtn = document.getElementById('sendBtn');
   const statusText = document.querySelector('.status-text');
+  const brand = document.querySelector('.sidebar__brand');
   const transformersReady = typeof window.transformers !== 'undefined';
   let textGen = null;
   let loadingModel = false;
@@ -16,15 +19,28 @@
   };
 
   const routes = {
+    home: { label: 'Home', responder: renderHome },
     experiences: { label: 'Experiences', responder: renderExperiences },
     projects: { label: 'Projects', responder: renderProjects },
     contact: { label: 'Contact', responder: renderContact }
   };
-  let activeRoute = 'experiences';
+  let activeRoute = 'home';
+
+  function toggleHome(isHome){
+    if(!homeHero || !messageList) return;
+    homeHero.classList.toggle('hidden', !isHome);
+    messageList.classList.toggle('hidden', isHome);
+  }
 
   function setRoute(route, reason){
     activeRoute = route;
     pills.forEach(p=> p.setAttribute('aria-pressed', String(p.dataset.route===route)));
+    if(route==='home'){
+      toggleHome(true);
+      statusText.textContent = 'Home';
+      return;
+    }
+    toggleHome(false);
     statusText.textContent = `Showing ${routes[route].label}${reason ? ` • ${reason}` : ''}`;
   }
 
@@ -113,17 +129,54 @@
     `;
   }
 
+  function renderHome(){
+    toggleHome(true);
+    renderBubbles();
+    return '';
+  }
+
+  function renderBubbles(){
+    if(!bubbleChart) return;
+    bubbleChart.innerHTML='';
+    const items = [
+      { route:'experiences', label:'Experiences', count: DATA.stations.length, className:'bubble--exp' },
+      { route:'projects', label:'Projects', count: DATA.stops.length, className:'bubble--proj' },
+      { route:'contact', label:'Contact', count: 1, className:'bubble--contact' }
+    ];
+    const max = Math.max(...items.map(i=> i.count));
+    items.forEach(it=>{
+      const size = 140 + Math.round((it.count / max) * 80);
+      const btn = document.createElement('button');
+      btn.className = `bubble ${it.className}`;
+      btn.style.width = `${size}px`;
+      btn.style.height = `${size}px`;
+      btn.dataset.route = it.route;
+      btn.innerHTML = `<span>${it.label}</span><small>${it.count} item${it.count>1?'s':''}</small>`;
+      btn.addEventListener('click', ()=>{
+        setRoute(it.route, 'from home');
+        const responder = routes[it.route].responder;
+        addMessage('assistant', responder(''), routes[it.route].label);
+      });
+      bubbleChart.appendChild(btn);
+    });
+  }
+
   function detectRoute(prompt){
     const text = prompt.toLowerCase();
     if(/contact|reach|email|phone|linkedin/.test(text)) return 'contact';
     if(/project|build|demo|tech|stack/.test(text)) return 'projects';
     if(/experience|intern|extern|role|work|job|resume/.test(text)) return 'experiences';
-    return activeRoute;
+    return 'home';
   }
 
   function respond(prompt){
     const route = detectRoute(prompt);
     setRoute(route, 'auto-routed');
+
+    if(route==='home'){
+      renderHome();
+      return;
+    }
 
     // If model available, try AI reply; fallback to scripted responder
     if(textGen){
@@ -180,11 +233,15 @@
 
   function init(){
     setRoute(activeRoute);
-    addMessage('assistant', '<p>Hey, I am Adit GPT. Ask me about experiences, projects, or how to reach me. I will switch chats automatically.</p>', 'System');
+    renderHome();
     pills.forEach(p=> p.addEventListener('click', ()=>{
       setRoute(p.dataset.route, 'manual');
       addMessage('assistant', routes[p.dataset.route].responder(''), routes[p.dataset.route].label);
     }));
+    brand?.addEventListener('click', ()=>{
+      setRoute('home', 'sidebar');
+      renderHome();
+    });
     chips.forEach(c=> c.addEventListener('click', ()=>{ input.value = c.dataset.example; handleSend(); }));
     sendBtn.addEventListener('click', handleSend);
     input.addEventListener('keydown', (e)=>{
