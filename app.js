@@ -1,311 +1,151 @@
 (function(){
   const DATA = window.PORTFOLIO_DATA;
-
-  // DOM refs
-  const mapSvg = document.getElementById('mapSvg');
-  const overlays = document.getElementById('mapOverlays');
-  const projectGrid = document.getElementById('projectGrid');
-  const legend = document.querySelector('.legend');
+  const messageList = document.getElementById('messageList');
+  const pills = document.querySelectorAll('.pill');
   const chips = document.querySelectorAll('.chip');
-  const stationPanel = document.getElementById('stationPanel');
-  const stationTitle = document.getElementById('stationTitle');
-  const stationBody = document.getElementById('stationBody');
-  const closePanelBtn = document.getElementById('closePanelBtn');
-  const trainEl = document.createElement('img');
-  trainEl.src = '/assets/train.svg';
-  trainEl.alt = '';
-  trainEl.className = 'train';
-  overlays.appendChild(trainEl);
+  const input = document.getElementById('composerInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const statusText = document.querySelector('.status-text');
 
-  const resumeModal = document.getElementById('resumeModal');
-  const openResumeBtn = document.getElementById('openResumeBtn');
-  const closeResumeBtn = document.getElementById('closeResumeBtn');
-  const dropzone = document.getElementById('dropzone');
-  const browseBtn = document.getElementById('browseBtn');
-  const resumeInput = document.getElementById('resumeInput');
-  const fileMeta = document.getElementById('fileMeta');
-  const pdfEmbed = document.getElementById('pdfEmbed');
-  const openPdf = document.getElementById('openPdf');
-  const downloadPdf = document.getElementById('downloadPdf');
-  const printPdf = document.getElementById('printPdf');
-  const pdfFallback = document.getElementById('pdfFallback');
+  const AVATARS = {
+    assistant: '/assets/headshot.jpg',
+    user: 'https://api.dicebear.com/7.x/shapes/svg?seed=user'
+  };
 
-  const linkedinLink = document.getElementById('linkedinLink');
-  const githubLink = document.getElementById('githubLink');
-  const emailBtn = document.getElementById('emailBtn');
-  const qrLink = document.getElementById('qrLink');
-  const qrImg = document.getElementById('qrImg');
+  const routes = {
+    experiences: { label: 'Experiences', responder: renderExperiences },
+    projects: { label: 'Projects', responder: renderProjects },
+    contact: { label: 'Contact', responder: renderContact }
+  };
+  let activeRoute = 'experiences';
 
-  // Legend
-  function renderLegend(){
-    legend.innerHTML='';
-    const items=[
-      {name:'Experience', color:'#4F46E5', shape:'circle'},
-      {name:'Projects', color:'#10B981', shape:'diamond'}
-    ];
-    items.forEach(it=>{
-      const el=document.createElement('div');
-      el.className='legend__item';
-      const sw=document.createElement('span');
-      sw.className='legend__swatch';
-      sw.style.background=it.color;
-      if(it.shape==='diamond'){
-        sw.style.borderRadius='2px';
-        sw.style.transform='rotate(45deg)';
-      }
-      const label=document.createElement('span');
-      label.textContent=it.name;
-      el.appendChild(sw); el.appendChild(label);
-      legend.appendChild(el);
-    });
+  function setRoute(route, reason){
+    activeRoute = route;
+    pills.forEach(p=> p.setAttribute('aria-pressed', String(p.dataset.route===route)));
+    statusText.textContent = `Showing ${routes[route].label}${reason ? ` • ${reason}` : ''}`;
   }
 
-  // Filters
-  let activeFilter='all';
-  chips.forEach(chip=>{
-    chip.addEventListener('click',()=>{
-      chips.forEach(c=>c.setAttribute('aria-pressed','false'));
-      chip.setAttribute('aria-pressed','true');
-      activeFilter=chip.dataset.filter;
-      updateFilter();
-    });
-  });
+  function addMessage(role, content, meta){
+    const item = document.createElement('article');
+    item.className = `message message--${role}`;
+    const avatar = document.createElement('img');
+    avatar.className = 'message__avatar';
+    avatar.src = role==='assistant' ? AVATARS.assistant : AVATARS.user;
+    avatar.alt = role==='assistant' ? 'Adit avatar' : 'User avatar';
 
-  function updateFilter(){
-    document.querySelectorAll('.station').forEach(st => {
-      const tag = st.getAttribute('data-domain');
-      const shouldFade = activeFilter!=='all' && tag!==activeFilter;
-      st.classList.toggle('fade', shouldFade);
-    });
-    document.querySelectorAll('.project-card').forEach(card=>{
-      const tags = (card.getAttribute('data-tags')||'').split(',');
-      const shouldHide = activeFilter!=='all' && !tags.includes(activeFilter);
-      card.style.opacity = shouldHide ? 0.2 : 1;
-    });
-  }
-
-  // Map layout (simple positions; could be responsive calc)
-  function layoutStations(){
-    const w = mapSvg.viewBox.baseVal.width || 1200;
-    const h = mapSvg.viewBox.baseVal.height || 600;
-    const margin = 80;
-    const count = DATA.stations.length;
-    const step = (w - margin*2) / (count-1);
-
-    // line path
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    const y = h*0.5;
-    let d = `M ${margin} ${y}`;
-    for(let i=1;i<count;i++){
-      d += ` L ${margin + step*i} ${y}`;
+    const body = document.createElement('div');
+    body.className = 'message__body';
+    if(meta){
+      const metaEl = document.createElement('div');
+      metaEl.className = 'message__meta';
+      metaEl.textContent = meta;
+      body.appendChild(metaEl);
     }
-    path.setAttribute('d', d);
-    path.setAttribute('class','line');
-    mapSvg.appendChild(path);
+    const contentEl = document.createElement('div');
+    contentEl.innerHTML = content;
+    body.appendChild(contentEl);
 
-    // stations
-    overlays.innerHTML='';
-    overlays.appendChild(trainEl);
-    DATA.stations.forEach((st, idx)=>{
-      const x = margin + step*idx;
-      const el = document.createElement('button');
-      el.className='station';
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      el.setAttribute('data-id', st.id);
-      el.setAttribute('data-shape', 'circle');
-      el.setAttribute('data-domain', domainFromStation(st));
-      el.title = `${st.title} — ${st.org}`;
-      el.setAttribute('aria-label', `${st.title} at ${st.org}, ${st.dates}. Metric ${st.metricHeadline}`);
-      el.tabIndex = 0;
-
-      el.addEventListener('mouseenter', (e)=> showTooltip(e.currentTarget, st));
-      el.addEventListener('mouseleave', hideTooltip);
-      el.addEventListener('focus', (e)=> showTooltip(e.currentTarget, st));
-      el.addEventListener('blur', hideTooltip);
-      el.addEventListener('click', ()=> openStation(st));
-      el.addEventListener('keydown', (ev)=>{
-        if(ev.key==='Enter'){ openStation(st); }
-        if(ev.key==='ArrowRight' && idx < count-1){
-          document.querySelector(`.station[data-id="${DATA.stations[idx+1].id}"]`).focus();
-        }
-        if(ev.key==='ArrowLeft' && idx > 0){
-          document.querySelector(`.station[data-id="${DATA.stations[idx-1].id}"]`).focus();
-        }
-      });
-
-      overlays.appendChild(el);
-      observer.observe(el);
-    });
-
-    // train follow scroll segment (simplified: follow focus)
-    document.addEventListener('focusin', (e)=>{
-      const btn = e.target.closest('.station');
-      if(!btn) return;
-      const rect = btn.getBoundingClientRect();
-      const parentRect = overlays.getBoundingClientRect();
-      const tx = rect.left - parentRect.left;
-      const ty = rect.top - parentRect.top;
-      trainEl.style.transform = `translate(${tx-9}px, ${ty-24}px)`;
-    });
+    item.appendChild(avatar);
+    item.appendChild(body);
+    messageList.appendChild(item);
+    item.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
-  function domainFromStation(st){
-    // naive mapping from content
-    const text = (st.title + ' ' + st.org).toLowerCase();
-    if(text.includes('ai') || text.includes('ml')) return 'AI/ML';
-    if(text.includes('state farm') || text.includes('aws') || text.includes('kubernetes')) return 'Backend';
-    if(text.includes('frontend') || text.includes('react') || text.includes('next')) return 'Frontend';
-    if(text.includes('web3') || text.includes('solidity')) return 'Blockchain';
-    return 'PM';
+  function sanitize(text){
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
   }
 
-  // tooltip
-  const tooltipTpl = document.getElementById('tooltipTpl');
-  let tooltipEl = null;
-  function showTooltip(target, st){
-    hideTooltip();
-    tooltipEl = tooltipTpl.content.firstElementChild.cloneNode(true);
-    tooltipEl.querySelector('.tooltip__title').textContent = `${st.title}`;
-    tooltipEl.querySelector('.tooltip__meta').textContent = `${st.org} • ${st.dates}`;
-    tooltipEl.querySelector('.tooltip__metric').textContent = st.metricHeadline;
-    overlays.appendChild(tooltipEl);
-    const rect = target.getBoundingClientRect();
-    const parentRect = overlays.getBoundingClientRect();
-    tooltipEl.style.left = `${rect.left - parentRect.left}px`;
-    tooltipEl.style.top = `${rect.top - parentRect.top}px`;
-  }
-  function hideTooltip(){
-    if(tooltipEl){ tooltipEl.remove(); tooltipEl=null; }
-  }
-
-  // panel
-  function openStation(st){
-    stationTitle.textContent = `${st.title} • ${st.org}`;
-    stationBody.innerHTML = `
-      <p><strong>${st.metricHeadline}</strong></p>
-      <ul>
-        <li>${st.bullets[0]}</li>
-        <li>${st.bullets[1]}</li>
-        <li>${st.bullets[2]}</li>
-      </ul>
-    `;
-    stationPanel.hidden = false;
-    stationPanel.setAttribute('open','');
-    lastFocus = document.activeElement;
-    closePanelBtn.focus();
-  }
-  function closeStation(){
-    stationPanel.hidden = true;
-    stationPanel.removeAttribute('open');
-    if(lastFocus && lastFocus.focus){ lastFocus.focus(); }
-  }
-  closePanelBtn.addEventListener('click', closeStation);
-  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !resumeModal.hidden){ closeResume(); } else if(e.key==='Escape' && !stationPanel.hidden){ closeStation(); } });
-  let lastFocus = null;
-
-  // intersection pop
-  const observer = new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){ entry.target.classList.add('pop'); }
-    });
-  }, { root: null, threshold: 0.5 });
-
-  // projects
-  function renderProjects(){
-    projectGrid.innerHTML='';
-    DATA.stops.forEach(st=>{
-      const card = document.createElement('article');
-      card.className = 'project-card';
-      card.setAttribute('role','listitem');
-      card.setAttribute('data-tags', (st.techTags||[]).join(','));
-      card.innerHTML = `
-        <h3>${st.title}</h3>
-        <div class="meta">${st.techTags.join(' • ')}</div>
-        <p>${st.problem}</p>
+  function renderExperiences(){
+    const cards = DATA.stations.map(st=>`
+      <div class="info-card">
+        <div class="badge">${st.dates} • ${st.location}</div>
+        <h4>${st.title} @ ${st.org}</h4>
+        <p>${st.metricHeadline}</p>
         <ul>
-          ${st.approachBullets.map(b=>`<li>${b}</li>`).join('')}
+          <li>${st.bullets[0]}</li>
+          <li>${st.bullets[1]}</li>
+          <li>${st.bullets[2]}</li>
         </ul>
-        <p><strong>${st.resultMetric}</strong></p>
-        <div class="links">
-          <a href="${st.links.repo}" target="_blank" rel="noopener">Repo</a>
-          <a href="${st.links.demo}" target="_blank" rel="noopener">Demo</a>
+      </div>
+    `).join('');
+    return `<p>I can summarize any internship, externship, or research role.</p><div class="card-grid">${cards}</div>`;
+  }
+
+  function renderProjects(query){
+    const q = (query||'').toLowerCase();
+    const intentOnly = !q || /project/.test(q); // generic asks should show everything
+    const keywords = ['backend','ai','ml','data','frontend','react','next','django','python','cloud','aws'];
+    const hits = DATA.stops.filter(st=>{
+      if(intentOnly) return true;
+      const haystack = `${st.title} ${st.problem} ${st.techTags.join(' ')}`.toLowerCase();
+      return keywords.some(k=> q.includes(k) && haystack.includes(k));
+    });
+    const list = hits.length ? hits : DATA.stops; // fallback to all if nothing matched
+    const cards = list.map(st=>`
+        <div class="info-card">
+          <div class="badge">${st.techTags.join(' • ')}</div>
+          <h4>${st.title}</h4>
+          <p>${st.problem}</p>
+          <ul>
+            <li>${st.approachBullets[0]}</li>
+            <li>${st.approachBullets[1]}</li>
+          </ul>
+          <p><strong>${st.resultMetric}</strong></p>
+          <p><a href="${st.links.repo}" target="_blank" rel="noopener">Repo</a> • <a href="${st.links.demo}" target="_blank" rel="noopener">Demo</a></p>
         </div>
-      `;
-      projectGrid.appendChild(card);
-    });
+      `).join('');
+    return `<p>Here are projects that fit your request.</p><div class="card-grid">${cards}</div>`;
   }
 
-  // resume modal + upload
-  function openResume(){
-    resumeModal.hidden = false;
-    updateResume(DATA.resume);
-  }
-  function closeResume(){ resumeModal.hidden = true; }
-  openResumeBtn.addEventListener('click', openResume);
-  closeResumeBtn.addEventListener('click', closeResume);
-
-  function updateResume(meta){
-    if(!meta) return;
-    const sizeMB = (meta.size/1000000).toFixed(2);
-    fileMeta.textContent = `${meta.fileName} • ${sizeMB} MB • updated ${meta.updatedAt}`;
-    pdfEmbed.src = meta.url;
-    openPdf.href = meta.url;
-    downloadPdf.href = meta.url;
-    try {
-      pdfFallback.hidden = !!pdfEmbed.contentDocument;
-    } catch(_) { pdfFallback.hidden = true; }
+  function renderContact(){
+    return `
+      <p>Reach me anytime — I’ll copy the email if your browser allows.</p>
+      <div class="card-grid">
+        <div class="info-card"><h4>LinkedIn</h4><p><a href="${DATA.contacts.linkedin}" target="_blank" rel="noopener">${DATA.contacts.linkedin}</a></p></div>
+        <div class="info-card"><h4>Email</h4><p>${DATA.contacts.email}</p></div>
+        <div class="info-card"><h4>GitHub</h4><p><a href="${DATA.contacts.github}" target="_blank" rel="noopener">${DATA.contacts.github}</a></p></div>
+      </div>
+    `;
   }
 
-  ;['dragenter','dragover','dragleave','drop'].forEach(evt=>{
-    dropzone.addEventListener(evt, e=>{ e.preventDefault(); e.stopPropagation(); });
-  });
-  dropzone.addEventListener('drop', (e)=>{
-    const file = e.dataTransfer.files[0];
-    if(!file) return;
-    if(file.type!=='application/pdf' || file.size>10*1024*1024){
-      alert('Upload a PDF ≤ 10 MB');
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    DATA.resume = { fileName: file.name, size: file.size, updatedAt: new Date().toISOString().slice(0,10), url };
-    updateResume(DATA.resume);
-  });
-  browseBtn.addEventListener('click', ()=> resumeInput.click());
-  resumeInput.addEventListener('change', ()=>{
-    const file = resumeInput.files[0];
-    if(!file) return;
-    if(file.type!=='application/pdf' || file.size>10*1024*1024){
-      alert('Upload a PDF ≤ 10 MB');
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    DATA.resume = { fileName: file.name, size: file.size, updatedAt: new Date().toISOString().slice(0,10), url };
-    updateResume(DATA.resume);
-  });
-  printPdf.addEventListener('click', ()=>{
-    if(pdfEmbed && pdfEmbed.src){ window.open(pdfEmbed.src).print?.(); }
-  });
-
-  // contacts
-  function wireContacts(){
-    linkedinLink.href = DATA.contacts.linkedin;
-    githubLink.href = DATA.contacts.github;
-    qrLink.href = DATA.contacts.linkedin;
-    qrImg.src = DATA.contacts.qrUrl;
-    emailBtn.addEventListener('click', async ()=>{
-      try{ await navigator.clipboard.writeText(DATA.contacts.email); }catch(_){ /* ignore */ }
-      window.location.href = `mailto:${DATA.contacts.email}`;
-    });
+  function detectRoute(prompt){
+    const text = prompt.toLowerCase();
+    if(/contact|reach|email|phone|linkedin/.test(text)) return 'contact';
+    if(/project|build|demo|tech|stack/.test(text)) return 'projects';
+    if(/experience|intern|extern|role|work|job|resume/.test(text)) return 'experiences';
+    return activeRoute;
   }
 
-  // init
+  function respond(prompt){
+    const route = detectRoute(prompt);
+    setRoute(route, 'auto-routed');
+    const responder = routes[route].responder;
+    const payload = responder(prompt);
+    addMessage('assistant', payload, routes[route].label);
+  }
+
+  function handleSend(){
+    const text = (input.value || '').trim();
+    if(!text) return;
+    addMessage('user', sanitize(text));
+    input.value = '';
+    respond(text);
+  }
+
   function init(){
-    renderLegend();
-    renderProjects();
-    wireContacts();
-    layoutStations();
-    updateFilter();
+    setRoute(activeRoute);
+    addMessage('assistant', '<p>Hey, I am Adit GPT. Ask me about experiences, projects, or how to reach me. I will switch chats automatically.</p>', 'System');
+    pills.forEach(p=> p.addEventListener('click', ()=>{
+      setRoute(p.dataset.route, 'manual');
+      addMessage('assistant', routes[p.dataset.route].responder(''), routes[p.dataset.route].label);
+    }));
+    chips.forEach(c=> c.addEventListener('click', ()=>{ input.value = c.dataset.example; handleSend(); }));
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); }
+    });
   }
 
   if(document.readyState==='loading'){

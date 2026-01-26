@@ -26,73 +26,66 @@
   }
   </script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body class="shell">
+  <a class="skip-link" href="#composerInput">Skip to chat</a>
 
-  <header class="hero" role="banner">
-    <div class="hero__content">
-      <img src="/assets/headshot.jpg" alt="Adit headshot" class="hero__headshot" loading="lazy" width="112" height="112">
-      <h1 class="hero__title">Adit Saxena</h1>
-      <p class="hero__tagline">AI/ML, Backend, Data, Security, Full-Stack.</p>
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="sidebar__brand">
+      <img src="/assets/headshot.jpg" alt="Adit" class="sidebar__avatar" loading="lazy" width="44" height="44">
+      <div>
+        <p class="sidebar__eyebrow">Adit GPT</p>
+        <p class="sidebar__title">Portfolio Copilot</p>
+      </div>
     </div>
-    <nav class="tabs" aria-label="Sections">
-      <button class="tab" data-section="experiences" aria-pressed="true">Experiences</button>
-      <button class="tab" data-section="projects">Projects</button>
-      <button class="tab" data-section="contact">Contact</button>
-    </nav>
-  </header>
-
-  <main id="main" tabindex="-1">
-    <section id="experiencesSec" class="projects fade-section" aria-labelledby="expTitle">
-      <!-- <h2 id="expTitle">Experience</h2> -->
-      <div id="experienceList" class="project-grid" role="list" aria-label="Experience list"></div>
-    </section>
-
-    <section id="projectsSec" class="projects hidden fade-section" aria-labelledby="projTitle">
-      <!-- <h2 id="projTitle">Projects</h2> -->
-      <div id="projectGrid" class="project-grid" role="list" aria-label="Projects"></div>
-    </section>
-
-    <section id="contactSec" class="projects hidden fade-section" aria-labelledby="contactTitle">
-      <!-- <h2 id="contactTitle">Contact Map</h2> -->
-      <div class="contact-map" role="list">
-        <a class="contact-tile" id="tileLinkedIn" role="listitem" target="_blank" rel="noopener">
-          <img src="assets/linkedin.png" alt="">
-          <span>LinkedIn</span>
-        </a>
-        <a class="contact-tile" id="tileEmail" role="listitem">
-          <img src="assets/email.png" alt="">
-          <span>Email</span>
-        </a>
-        <a class="contact-tile" id="tileGitHub" role="listitem" target="_blank" rel="noopener">
-          <img src="assets/github.png" alt="">
-          <span>GitHub</span>
-        </a>
+    <div class="sidebar__section">
+      <p class="sidebar__label">Chats</p>
+      <div class="sidebar__list" role="list">
+        <button class="pill" data-route="experiences" aria-pressed="true">Experiences</button>
+        <button class="pill" data-route="projects">Projects</button>
+        <button class="pill" data-route="contact">Contact</button>
       </div>
-      <div class="contact-info" aria-label="Contact details">
-        <h3>Adit Saxena</h3>
-        <p>McKinney (Dallas), TX</p>
-        <p>Phone: 973-979-4148</p>
-        <p>Email: adits2@illinois.edu</p>
-        <p><a href="https://linkedin.com/in/aditsaxena9" target="_blank" rel="noopener">linkedin.com/in/aditsaxena9</a> | <a href="https://github.com/adits9" target="_blank" rel="noopener">github.com/adits9</a></p>
+    </div>
+    <div class="sidebar__section">
+      <p class="sidebar__label">Shortcuts</p>
+      <div class="sidebar__chips">
+        <button class="chip" data-example="Summarize my internships">Summarize my internships</button>
+        <button class="chip" data-example="Show me backend projects">Show me backend projects</button>
+        <button class="chip" data-example="How can I reach you?">How can I reach you?</button>
       </div>
-    </section>
+    </div>
+    <footer class="sidebar__footer">
+      <p class="sidebar__meta">Last updated Jan 2026</p>
+    </footer>
+  </aside>
+
+  <main class="chat" id="main" tabindex="-1">
+    <header class="chat__header">
+      <div>
+        <p class="chat__eyebrow">Adit GPT</p>
+        <h1 class="chat__title">Ask about experiences, projects, or contact</h1>
+      </div>
+      <div class="chat__status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Ready</span>
+      </div>
+    </header>
+
+    <section class="chat__messages" id="messageList" aria-live="polite" aria-label="Conversation"></section>
+
+    <div class="composer" aria-label="Message composer">
+      <div class="composer__field">
+        <label for="composerInput" class="sr-only">Message</label>
+        <textarea id="composerInput" name="message" placeholder="Ask about an experience, project, or how to reach me" rows="2" aria-label="Message"></textarea>
+      </div>
+      <button id="sendBtn" class="composer__send" aria-label="Send">➤</button>
+    </div>
   </main>
 
-  <div id="stationPanel" class="sidepanel" role="dialog" aria-modal="true" aria-labelledby="stationTitle" hidden>
-    <div class="sidepanel__header">
-      <h3 id="stationTitle"></h3>
-      <button id="closePanelBtn" class="icon-btn" aria-label="Close">✕</button>
-    </div>
-    <div id="stationBody" class="sidepanel__body"></div>
-  </div>
-
+  <div class="bg-glow bg-glow--one" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--two" aria-hidden="true"></div>
 
   <script src="./data.js" defer></script>
-  <script>
-    window.PAGE_ID = 'home';
-  </script>
-  <script src="./pages.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
 
