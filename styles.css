@@ -32,6 +32,10 @@ a:hover{color:#7dd3fc}
 
 body.sidebar-collapsed .shell{grid-template-columns:74px 1fr}
 body.sidebar-collapsed .sidebar{padding:12px 8px;align-items:center;width:74px}
+body.sidebar-collapsed .chat{padding-left:22px;padding-right:22px}
+body.sidebar-collapsed .composer{left:90px;right:22px}
+body.sidebar-collapsed .home-hero{max-width:100%;padding-left:12px;padding-right:12px}
+body.sidebar-collapsed .bubble-chart{max-width:520px;width:100%}
 body.sidebar-collapsed .sidebar__brand{flex-direction:column;align-items:center;gap:8px}
 body.sidebar-collapsed .sidebar__avatar{width:52px;height:52px}
 body.sidebar-collapsed .sidebar__brand div,
@@ -54,14 +58,14 @@ body.sidebar-collapsed .sidebar__toggle{position:static;order:3;width:40px;heigh
 .sidebar__meta{margin:0;color:var(--muted);font-size:12px}
 
 .chat{position:relative;padding:28px 32px 140px;display:flex;flex-direction:column;gap:18px;isolation:isolate}
-.home-hero{display:flex;flex-direction:column;gap:18px;max-width:960px;margin:12px auto 0;padding:16px}
+.home-hero{display:flex;flex-direction:column;gap:18px;max-width:960px;margin:18px auto 0;padding:16px}
 .home-hero__card{display:flex;align-items:center;gap:14px;border:1px solid var(--outline);border-radius:16px;padding:14px 16px;background:linear-gradient(145deg,rgba(255,255,255,.02),rgba(255,255,255,.00));box-shadow:0 12px 32px rgba(0,0,0,.25)}
 .home-hero__avatar{border-radius:16px;border:1px solid var(--outline);width:96px;height:96px;object-fit:cover}
 .home-hero__eyebrow{margin:0;color:var(--muted);letter-spacing:.08em;font-size:12px;text-transform:uppercase}
 .home-hero__title{margin:4px 0 4px;font-size:24px;font-weight:700}
 .home-hero__subtitle{margin:0;color:var(--muted)}
-.bubble-chart{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:10px}
-.bubble{all:unset;cursor:pointer;display:grid;place-items:center;text-align:center;border-radius:999px;color:var(--text);font-weight:700;position:relative;box-shadow:0 10px 28px rgba(0,0,0,.35);border:1px solid var(--outline);background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), rgba(16,185,129,.15));transition:transform .16s ease, box-shadow .16s ease}
+.bubble-chart{position:relative;min-height:360px;width:100%;max-width:640px;margin:24px auto 0;padding:10px}
+.bubble{all:unset;cursor:pointer;display:grid;place-items:center;text-align:center;border-radius:999px;color:var(--text);font-weight:700;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 10px 28px rgba(0,0,0,.35);border:1px solid var(--outline);background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), rgba(16,185,129,.15));transition:transform .16s ease, box-shadow .16s ease}
 .bubble span{font-size:16px}
 .bubble small{margin-top:4px;color:var(--muted);font-weight:500}
 .bubble:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.4)}

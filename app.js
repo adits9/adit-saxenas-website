@@ -140,22 +140,32 @@
     if(!bubbleChart) return;
     bubbleChart.innerHTML='';
     const items = [
-      { route:'experiences', label:'Experiences', count: DATA.stations.length, className:'bubble--exp' },
-      { route:'projects', label:'Projects', count: DATA.stops.length, className:'bubble--proj' },
-      { route:'contact', label:'Contact', count: 1, className:'bubble--contact' }
+      { route:'experiences', label:'Experiences', className:'bubble--exp' },
+      { route:'projects', label:'Projects', className:'bubble--proj' },
+      { route:'contact', label:'Contact', className:'bubble--contact' }
     ];
-    const max = Math.max(...items.map(i=> i.count));
-    items.forEach(it=>{
-      const size = 140 + Math.round((it.count / max) * 80);
+    const rect = bubbleChart.getBoundingClientRect();
+    const cx = rect.width ? rect.width/2 : 240;
+    const cy = rect.height ? rect.height/2 : 160;
+    const radius = 100; // edges nearly touching
+    items.forEach((it, idx)=>{
+      const size = 172; // slight increase for snug fit
+      const angle = (idx * 2 * Math.PI / items.length) - Math.PI/2;
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+
       const btn = document.createElement('button');
       btn.className = `bubble ${it.className}`;
       btn.style.width = `${size}px`;
       btn.style.height = `${size}px`;
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
       btn.dataset.route = it.route;
-      btn.innerHTML = `<span>${it.label}</span><small>${it.count} item${it.count>1?'s':''}</small>`;
+      btn.innerHTML = `<span>${it.label}</span>`;
       btn.addEventListener('click', ()=>{
         setRoute(it.route, 'from home');
         const responder = routes[it.route].responder;
+        addMessage('user', it.label);
         addMessage('assistant', responder(''), routes[it.route].label);
       });
       bubbleChart.appendChild(btn);
@@ -244,15 +254,25 @@
       renderHome();
     });
     sidebarToggle?.addEventListener('click', ()=>{
-      const collapsed = document.body.classList.toggle('sidebar-collapsed');
-      sidebarToggle.setAttribute('aria-pressed', String(collapsed));
-      sidebarToggle.textContent = collapsed ? '⇥' : '⇤';
+      // Collapse disabled; keep button present for UI symmetry.
+      document.body.classList.remove('sidebar-collapsed');
+      sidebarToggle.setAttribute('aria-pressed', 'false');
     });
     chips.forEach(c=> c.addEventListener('click', ()=>{ input.value = c.dataset.example; handleSend(); }));
     sendBtn.addEventListener('click', handleSend);
     input.addEventListener('keydown', (e)=>{
       if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); }
     });
+
+    window.addEventListener('resize', ()=>{
+      if(activeRoute==='home'){
+        renderBubbles();
+      }
+    });
+
+    // Ensure layout starts expanded if previously collapsed
+    document.body.classList.remove('sidebar-collapsed');
+    sidebarToggle?.setAttribute('aria-pressed','false');
   }
 
   if(document.readyState==='loading'){
