@@ -6,6 +6,9 @@
   const input = document.getElementById('composerInput');
   const sendBtn = document.getElementById('sendBtn');
   const statusText = document.querySelector('.status-text');
+  const transformersReady = typeof window.transformers !== 'undefined';
+  let textGen = null;
+  let loadingModel = false;
 
   const AVATARS = {
     assistant: '/assets/headshot.jpg',
@@ -121,6 +124,19 @@
   function respond(prompt){
     const route = detectRoute(prompt);
     setRoute(route, 'auto-routed');
+
+    // If model available, try AI reply; fallback to scripted responder
+    if(textGen){
+      addMessage('assistant', '<p>Thinking…</p>', 'AI');
+      generateAI(prompt, route);
+      return;
+    }
+
+    // If transformers is present but not loaded, kick off lazy load once
+    if(transformersReady && !loadingModel){
+      loadModel();
+    }
+
     const responder = routes[route].responder;
     const payload = responder(prompt);
     addMessage('assistant', payload, routes[route].label);
@@ -132,6 +148,34 @@
     addMessage('user', sanitize(text));
     input.value = '';
     respond(text);
+  }
+
+  async function loadModel(){
+    if(loadingModel || textGen) return;
+    loadingModel = true;
+    statusText.textContent = 'Loading local model…';
+    try{
+      const { pipeline } = window.transformers;
+      textGen = await pipeline('text-generation', 'Xenova/distilgpt2');
+      statusText.textContent = 'Ready (local AI)';
+    }catch(err){
+      console.error('Model load failed', err);
+      statusText.textContent = 'Ready (fallback)';
+    }finally{
+      loadingModel = false;
+    }
+  }
+
+  async function generateAI(prompt, route){
+    try{
+      const prefix = route==='projects' ? 'Project info:' : route==='contact' ? 'Contact info:' : 'Experience info:';
+      const result = await textGen(`${prefix} ${prompt}\nAnswer succinctly:`, { max_new_tokens: 120, temperature: 0.8, top_p: 0.95 });
+      const text = sanitize(result?.[0]?.generated_text || '');
+      addMessage('assistant', `<p>${text}</p>`, 'AI');
+    }catch(err){
+      console.error('AI generation failed', err);
+      addMessage('assistant', routes[route].responder(prompt), routes[route].label);
+    }
   }
 
   function init(){
