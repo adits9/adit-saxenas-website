@@ -53,7 +53,7 @@ body.sidebar-collapsed .sidebar__toggle{position:static;order:3;width:40px;heigh
 .sidebar__footer{margin-top:auto}
 .sidebar__meta{margin:0;color:var(--muted);font-size:12px}
 
-.chat{position:relative;padding:28px 32px 120px;display:flex;flex-direction:column;gap:18px;isolation:isolate}
+.chat{position:relative;padding:28px 32px 140px;display:flex;flex-direction:column;gap:18px;isolation:isolate}
 .home-hero{display:flex;flex-direction:column;gap:18px;max-width:960px;margin:12px auto 0;padding:16px}
 .home-hero__card{display:flex;align-items:center;gap:14px;border:1px solid var(--outline);border-radius:16px;padding:14px 16px;background:linear-gradient(145deg,rgba(255,255,255,.02),rgba(255,255,255,.00));box-shadow:0 12px 32px rgba(0,0,0,.25)}
 .home-hero__avatar{border-radius:16px;border:1px solid var(--outline);width:96px;height:96px;object-fit:cover}
@@ -90,6 +90,7 @@ body.sidebar-collapsed .sidebar__toggle{position:static;order:3;width:40px;heigh
 .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);color:var(--text);border:1px solid rgba(16,185,129,.35);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
 
 .composer{position:fixed;bottom:22px;left:320px;right:22px;background:var(--assistant);border:1px solid var(--outline);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);z-index:4}
+body.sidebar-collapsed .composer{left:90px}
 .composer__field{flex:1}
 .composer textarea{width:100%;min-height:52px;max-height:180px;border:none;resize:vertical;background:transparent;color:var(--text);font:15px 'Space Grotesk',system-ui,sans-serif;line-height:1.5;outline:none}
 .composer textarea::placeholder{color:var(--muted)}
