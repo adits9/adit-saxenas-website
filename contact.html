@@ -9,39 +9,52 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="hero" role="banner">
-    <div class="hero__content">
-      <img src="/assets/headshot.jpg" alt="Adit headshot" class="hero__headshot" loading="lazy" width="112" height="112">
-      <h1 class="hero__title">Adit</h1>
-      <p class="hero__tagline">Building human-centered AI, from messy data to measurable outcomes.</p>
+
+  <header class="netflix-header" id="header">
+    <div class="netflix-header__left">
+      <a href="/" class="netflix-logo">ADIT</a>
+      <nav>
+        <ul class="netflix-nav">
+          <li><a href="/">Home</a></li>
+          <li><a href="/experiences.html">Experiences</a></li>
+          <li><a href="/projects.html">Projects</a></li>
+          <li><a href="/contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav class="tabs" aria-label="Sections">
-      <a href="/experiences.html" class="tab">Experiences</a>
-      <a href="/projects.html" class="tab">Projects</a>
-      <a href="/contact.html" class="tab" aria-current="page">Contact</a>
-      <button class="tab" id="openResumeBtn" type="button">Resume</button>
-    </nav>
+    <div class="netflix-header__right">
+      <button class="netflix-header__icon" aria-label="Search">&#128269;</button>
+      <img src="/assets/headshot.jpg" alt="Profile" class="netflix-profile">
+    </div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <section id="contact" class="contact" aria-labelledby="contactTitle">
-      <h2 id="contactTitle">Contact</h2>
-      <ul class="contact__list">
-        <li>
-          <a id="linkedinLink" target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>
-        </li>
-        <li>
-          <a id="githubLink" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
-        </li>
-        <li>
-          <button id="emailBtn" type="button" aria-label="Copy email and open mail app">Email</button>
-        </li>
-        <li>
-          <a id="qrLink" target="_blank" rel="noopener" aria-label="QR target">
+  <main class="netflix-main" id="main" tabindex="-1">
+    <section class="netflix-page__hero">
+      <h1 class="netflix-hero__title">Get in Touch</h1>
+      <p class="netflix-hero__subtitle">Reach out anytime — I'm always open to connecting.</p>
+    </section>
+
+    <section class="netflix-row" id="contact">
+      <div class="netflix-contact">
+        <div class="netflix-contact__card">
+          <h4>LinkedIn</h4>
+          <a id="linkedinLink" href="#" target="_blank" rel="noopener">LinkedIn Profile</a>
+        </div>
+        <div class="netflix-contact__card">
+          <h4>GitHub</h4>
+          <a id="githubLink" href="#" target="_blank" rel="noopener">GitHub Profile</a>
+        </div>
+        <div class="netflix-contact__card">
+          <h4>Email</h4>
+          <button id="emailBtn" type="button" style="background:none;border:none;color:var(--netflix-red);cursor:pointer;font:inherit;padding:0;text-align:left;">Copy & open mail app</button>
+        </div>
+        <div class="netflix-contact__card" id="qrCard">
+          <h4>QR Code</h4>
+          <a id="qrLink" href="#" target="_blank" rel="noopener">
             <img id="qrImg" alt="QR code to profile" width="128" height="128" loading="lazy">
           </a>
-        </li>
-      </ul>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -66,19 +79,13 @@
           <a id="downloadPdf" download>Download</a>
           <button id="printPdf" type="button">Print</button>
         </div>
-        <p class="pdf-fallback" id="pdfFallback" hidden>
-          PDF viewer not supported. Use the Open/Download links above.
-        </p>
+        <p class="pdf-fallback" id="pdfFallback" hidden>PDF viewer not supported.</p>
       </div>
     </div>
   </div>
 
   <script src="./data.js" defer></script>
-  <script>
-    window.PAGE_ID = 'contact';
-  </script>
+  <script>window.PAGE_ID = 'contact';</script>
   <script src="./pages.js" defer></script>
 </body>
 </html>
-
-

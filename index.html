@@ -3,104 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adit | Home</title>
+  <title>Adit | Portfolio</title>
   <meta name="description" content="Explore experiences, projects, and contact information.">
   <meta property="og:title" content="Adit | Human-centered AI Portfolio">
   <meta property="og:description" content="Building human-centered AI, from messy data to measurable outcomes.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/assets/og-image.png">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/train.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Adit",
-    "url": "https://example.com",
-    "sameAs": [
-      "https://linkedin.com/in/your-handle",
-      "https://github.com/your-handle"
-    ],
-    "jobTitle": "AI/Software Engineer"
-  }
-  </script>
 </head>
-<body class="shell">
-  <a class="skip-link" href="#composerInput">Skip to chat</a>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <aside class="sidebar" aria-label="Navigation">
-    <div class="sidebar__brand">
-      <img src="/assets/headshot.jpg" alt="Adit" class="sidebar__avatar" loading="lazy" width="44" height="44">
-      <div>
-        <p class="sidebar__eyebrow">Adit GPT</p>
-        <p class="sidebar__title">Portfolio Copilot</p>
-      </div>
-      <button class="sidebar__toggle" aria-label="Collapse sidebar" aria-pressed="false">⇤</button>
+  <header class="netflix-header" id="header">
+    <div class="netflix-header__left">
+      <a href="/" class="netflix-logo">ADIT</a>
+      <nav>
+        <ul class="netflix-nav">
+          <li><a href="/" class="active">Home</a></li>
+          <li><a href="/experiences.html">Experiences</a></li>
+          <li><a href="/projects.html">Projects</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="sidebar__section">
-      <p class="sidebar__label">Chats</p>
-      <div class="sidebar__list" role="list">
-        <button class="pill" data-route="experiences" aria-pressed="true">Experiences</button>
-        <button class="pill" data-route="projects">Projects</button>
-        <button class="pill" data-route="contact">Contact</button>
-      </div>
+    <div class="netflix-header__right">
+      <button class="netflix-header__icon" aria-label="Search">&#128269;</button>
+      <img src="/assets/headshot.jpg" alt="Profile" class="netflix-profile">
     </div>
-    <div class="sidebar__section">
-      <p class="sidebar__label">Shortcuts</p>
-      <div class="sidebar__chips">
-        <button class="chip" data-example="Summarize my internships">Summarize my internships</button>
-        <button class="chip" data-example="Show me backend projects">Show me backend projects</button>
-        <button class="chip" data-example="How can I reach you?">How can I reach you?</button>
-      </div>
-    </div>
-    <footer class="sidebar__footer">
-      <p class="sidebar__meta">Last updated Jan 2026</p>
-    </footer>
-  </aside>
+  </header>
 
-  <main class="chat" id="main" tabindex="-1">
-    <header class="chat__header">
-      <div>
-        <p class="chat__eyebrow">Adit GPT</p>
-        <h1 class="chat__title">Ask about experiences, projects, or contact</h1>
+  <main class="netflix-main" id="main" tabindex="-1">
+    <section class="netflix-hero" aria-label="Welcome">
+      <div class="netflix-hero__bg-image"></div>
+      <div class="netflix-hero__bg"></div>
+      <div class="netflix-hero__content">
+        <h1 class="netflix-hero__title">Welcome to Adit's World</h1>
+        <p class="netflix-hero__subtitle">Building human-centered AI, from messy data to measurable outcomes.</p>
       </div>
-      <div class="chat__status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-text">Ready</span>
-      </div>
-    </header>
-
-    <section class="home-hero" id="homeHero" aria-label="Welcome">
-      <div class="home-hero__card">
-        <img src="/assets/headshot.jpg" alt="Adit" class="home-hero__avatar" loading="lazy" width="96" height="96">
-        <div>
-          <p class="home-hero__eyebrow">Welcome</p>
-          <h2 class="home-hero__title">Welcome to Adit's world</h2>
-          <p class="home-hero__subtitle">What about him would you like to know today?</p>
-        </div>
-      </div>
-      <div class="bubble-chart" id="bubbleChart" aria-label="Explore experiences, projects, or contact"></div>
     </section>
 
-    <section class="chat__messages" id="messageList" aria-live="polite" aria-label="Conversation"></section>
-
-    <div class="composer" aria-label="Message composer">
-      <div class="composer__field">
-        <label for="composerInput" class="sr-only">Message</label>
-        <textarea id="composerInput" name="message" placeholder="Ask about an experience, project, or how to reach me" rows="2" aria-label="Message"></textarea>
+    <section class="netflix-about animate-on-scroll" id="about" aria-labelledby="aboutTitle">
+      <div class="netflix-about__content">
+        <h2 id="aboutTitle">About Me</h2>
+        <p>I'm an <span class="highlight">AI & Software Engineer</span> at UIUC who turns messy, unstructured data into clear, measurable outcomes. From employee feedback analysis at Amazon to RAG-powered search at Palantir, I build systems that make complex information useful.</p>
+        <p>I care about <span class="highlight">human-centered tech</span> — whether it's improving accessibility with EEG-driven chatbots, helping students rank courses with hybrid search, or giving households better energy forecasts. I like the space where ML, product, and real impact meet.</p>
+        <p>When I'm not shipping code, you'll find me exploring new tools, tinkering with LLMs, or thinking about how AI can scale without losing the human touch.</p>
       </div>
-      <button id="sendBtn" class="composer__send" aria-label="Send">➤</button>
-    </div>
+      <div class="netflix-about__visual">
+        <img src="./assets/headshot.jpg" alt="Adit" class="netflix-about__avatar" loading="lazy" width="180" height="180">
+        <div class="netflix-about__tags">
+          <span class="netflix-about__tag">AI / ML</span>
+          <span class="netflix-about__tag">NLP</span>
+          <span class="netflix-about__tag">Full-Stack</span>
+          <span class="netflix-about__tag">Data</span>
+          <span class="netflix-about__tag">Cloud</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="netflix-row animate-on-scroll" aria-labelledby="expTitle">
+      <h2 id="expTitle" class="netflix-row__title">Top Experiences</h2>
+      <div class="netflix-carousel" id="experiencesCarousel"></div>
+    </section>
+
+    <section class="netflix-row animate-on-scroll" aria-labelledby="projTitle">
+      <h2 id="projTitle" class="netflix-row__title">Featured Projects</h2>
+      <div class="netflix-carousel" id="projectsCarousel"></div>
+    </section>
+
+    <section class="netflix-row animate-on-scroll" aria-labelledby="contactTitle">
+      <h2 id="contactTitle" class="netflix-row__title">Get in Touch</h2>
+      <div class="netflix-contact" id="contactSection"></div>
+    </section>
   </main>
 
-  <div class="bg-glow bg-glow--one" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow--two" aria-hidden="true"></div>
+  <div id="detailModal" class="netflix-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="netflix-modal__content">
+      <button class="netflix-modal__close" id="closeModal" aria-label="Close">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
   <script src="./data.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.16.1/dist/transformers.min.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
-
-

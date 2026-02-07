@@ -6,30 +6,35 @@
   <title>Adit | Projects</title>
   <meta name="description" content="Selected projects and case studies.">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="preload" href="/assets/headshot.jpg" as="image" type="image/jpeg">
-  <link rel="preload" href="/assets/qr-link.svg" as="image" type="image/svg+xml">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="hero" role="banner">
-    <div class="hero__content">
-      <img src="/assets/headshot.jpg" alt="Adit headshot" class="hero__headshot" loading="lazy" width="112" height="112">
-      <h1 class="hero__title">Adit</h1>
-      <p class="hero__tagline">Building human-centered AI, from messy data to measurable outcomes.</p>
+
+  <header class="netflix-header" id="header">
+    <div class="netflix-header__left">
+      <a href="/" class="netflix-logo">ADIT</a>
+      <nav>
+        <ul class="netflix-nav">
+          <li><a href="/">Home</a></li>
+          <li><a href="/experiences.html">Experiences</a></li>
+          <li><a href="/projects.html" class="active">Projects</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav class="tabs" aria-label="Sections">
-      <a href="/experiences.html" class="tab">Experiences</a>
-      <a href="/projects.html" class="tab" aria-current="page">Projects</a>
-      <a href="/contact.html" class="tab">Contact</a>
-      <button class="tab" id="openResumeBtn" type="button">Resume</button>
-    </nav>
+    <div class="netflix-header__right">
+      <button class="netflix-header__icon" aria-label="Search">&#128269;</button>
+      <img src="/assets/headshot.jpg" alt="Profile" class="netflix-profile">
+    </div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <section class="projects" aria-labelledby="projTitle">
-      <h2 id="projTitle">Projects</h2>
-      <div id="projectGrid" class="project-grid" role="list" aria-label="Projects"></div>
+  <main class="netflix-main" id="main" tabindex="-1">
+    <section class="netflix-page__hero">
+      <h1 class="netflix-hero__title">Projects</h1>
+      <p class="netflix-hero__subtitle">AI, full-stack, and data-driven builds.</p>
     </section>
+
+    <div class="netflix-grid" id="projectGrid" role="list"></div>
   </main>
 
   <div id="resumeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resumeTitle" hidden>
@@ -53,19 +58,13 @@
           <a id="downloadPdf" download>Download</a>
           <button id="printPdf" type="button">Print</button>
         </div>
-        <p class="pdf-fallback" id="pdfFallback" hidden>
-          PDF viewer not supported. Use the Open/Download links above.
-        </p>
+        <p class="pdf-fallback" id="pdfFallback" hidden>PDF viewer not supported.</p>
       </div>
     </div>
   </div>
 
   <script src="./data.js" defer></script>
-  <script>
-    window.PAGE_ID = 'projects';
-  </script>
+  <script>window.PAGE_ID = 'projects';</script>
   <script src="./pages.js" defer></script>
 </body>
 </html>
-
-
